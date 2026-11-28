@@ -1,0 +1,17 @@
+L1C1 - P1.1
+
+L1C2 - P1.7
+
+L1C3 - P1.6
+
+L2C1 - P1.5
+
+L2C2 - P1.4
+
+L2C3 - P3.2
+
+CLICK - P3.3
+
+ENCODER - P3.0 E P3.1
+
+NeoPixel - P3.4

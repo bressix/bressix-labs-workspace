@@ -1,0 +1,25 @@
+# Private development history
+/legacy/
+*-bkp
+
+# SDCC build artifacts
+*.asm
+*.ihx
+*.lk
+*.lst
+*.map
+*.mem
+*.rel
+*.rst
+*.sym
+*.adb
+*.hex
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor temporary files
+*~
+*.swp
+/docs/ch552_pinout.png
