@@ -19,14 +19,14 @@
 
 ## Overview
 
-**BRESSIX Meshtastic Configurator** configures Meshtastic nodes using a documented TOML file and the official Meshtastic Python CLI. It previews differences before writing, applies only the required changes, exports and restores YAML backups, and offers readable device-information views.
+**Bressix Meshtastic Configurator** configures Meshtastic nodes using a documented TOML file and the official Meshtastic Python CLI. It previews differences before writing, applies only the required changes, exports and restores YAML backups, and offers readable device-information views.
 
 The goal is to solve a simple, recurring problem—not to replace the Meshtastic app or CLI. **Firmware flashing is not supported.** Use the [official Meshtastic Web Flasher](https://flasher.meshtastic.org/) for firmware installation or updates.
 
 <details>
 <summary><strong>PT-BR</strong></summary>
 
-O **BRESSIX Meshtastic Configurator** configura nós Meshtastic por meio de um arquivo TOML documentado e do CLI Python oficial do Meshtastic. Permite visualizar diferenças antes da gravação, aplicar somente as alterações necessárias, exportar e restaurar backups YAML e consultar informações do dispositivo de forma legível.
+O **Bressix Meshtastic Configurator** configura nós Meshtastic por meio de um arquivo TOML documentado e do CLI Python oficial do Meshtastic. Permite visualizar diferenças antes da gravação, aplicar somente as alterações necessárias, exportar e restaurar backups YAML e consultar informações do dispositivo de forma legível.
 
 A proposta é resolver um problema prático e recorrente, sem substituir o aplicativo ou o CLI do Meshtastic. **A ferramenta não grava firmware.** Para instalar ou atualizar o firmware, utilize o [Meshtastic Web Flasher](https://flasher.meshtastic.org/).
 
