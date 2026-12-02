@@ -1,0 +1,279 @@
+# =============================================================================
+# bressix Meshtastic Configurator — node.toml v0.3.4
+# =============================================================================
+# 1) Preencha obrigatoriamente long_name e short_name.
+# 2) Revise region="ANZ"; é a região da rede de referência, NÃO padrão para todo Brasil.
+# 3) Valores ATIVOS serão escritos; linhas com # NÃO alteram o dispositivo.
+# 4) Use primeiro o DRY-RUN: python meshcfg.py node.toml --port /dev/ttyACM0
+# 5) Para aplicar: python meshcfg.py node.toml --port /dev/ttyACM0 --apply
+# Firmware instalado/atualizado separadamente no flasher.meshtastic.org
+# Evite publicar arquivos contendo senhas, PSKs ou informações de posição.
+# Nesta v0.3, campos NÃO descritos pelo script são rejeitados (nunca ignorados).
+# =============================================================================
+#                                B Á S I C O
+# =============================================================================
+
+# ---- Identidade --------------------------------------------------------------
+[basic.identity]
+# Obrigatório. Nome longo visível na rede (1-39 bytes UTF-8).
+long_name = ""
+# Obrigatório. Nome curto visível na rede (1-4 letras/números ASCII).
+short_name = ""
+
+# ---- Dispositivo -------------------------------------------------------------
+[basic.device]
+# CLIENT = uso normal. Outros papéis alteram a política de rede.
+role = "CLIENT"
+# Retransmite pacotes conforme as regras do firmware.
+# ALL equivale à política geral usada no BRR1.
+rebroadcast_mode = "ALL"
+# Formato POSIX TZ; BRT3 = UTC-3 sem horário de verão.
+tzdef = "BRT3"
+# Frequência de anúncios do nó, em segundos; 0 pode ter semântica de padrão.
+# node_info_broadcast_secs = 0
+
+# ---- Rádio LoRa --------------------------------------------------------------
+[basic.lora]
+# Obrigatório. ANZ é a configuração da rede de referência (~915–928 MHz).
+# Revise as regras locais e a rede que pretende acessar.
+region = "ANZ"
+# Mesma modulação em todos os nós que devem se comunicar.
+modem_preset = "LONG_FAST"
+# Slot 20 = frequência utilizada na rede de referência (ANZ + LONG_FAST).
+# Para seleção automática pelo firmware, use 0.
+channel_num = 20
+# 0 = potência padrão/permitida pelo dispositivo; não equivale a desligado.
+tx_power = 0
+# Limite de encaminhamentos de pacote; não é número de nós totais.
+hop_limit = 3
+# Transmissão de rádio ativada.
+tx_enabled = true
+# RX gain reforçado somente em SX126x compatíveis; altera consumo.
+# sx126x_rx_boosted_gain = true
+
+# ---- Posição e GPS -----------------------------------------------------------
+[basic.position]
+# Para portáteis com GNSS, pode ativar. Para hardware sem GPS, NOT_PRESENT.
+# Comentado = respeita o comportamento pré-existente do hardware/firmware.
+# gps_mode = "ENABLED"       # ENABLED | DISABLED | NOT_PRESENT
+# Mude para true apenas em instalação FIXA e preencha TODAS as coordenadas.
+fixed_position = false
+# Coordenadas só podem ser ativadas com fixed_position = true.
+# latitude = -27.0              # Graus decimais (-90 .. +90)
+# longitude = -48.0             # Graus decimais (-180 .. +180)
+# altitude = 40                 # Metros (-500 .. 9000)
+# Atualização inteligente com movimento. Localização requer posição válida.
+position_broadcast_smart_enabled = true
+# Intervalo fixo de anúncio de posição (segundos); 0 = comportamento do firmware.
+# position_broadcast_secs = 0
+
+# ---- Energia -----------------------------------------------------------------
+[basic.power]
+# Igual ao BRR1: sem rotina geral de economia de energia.
+# Em sensores solares/bateria, revise conforme autonomia planejada.
+is_power_saving = false
+
+# ---- Rede --------------------------------------------------------------------
+[basic.network]
+# A configuração BRR1 usava Wi-Fi desligado; em dispositivos que precisam
+# de TCP/MQTT, edite para true e configure credenciais no Avançado.
+wifi_enabled = false
+
+# ---- Bluetooth ---------------------------------------------------------------
+[basic.bluetooth]
+# Não forçar Bluetooth desligado em todo hardware: portáteis podem depender dele.
+# O BRR1 usava false. Descomente se deseja impor o estado.
+# enabled = false
+
+# ---- MQTT --------------------------------------------------------------------
+[basic.mqtt]
+# O BRR1 não operava como gateway MQTT.
+enabled = false
+
+# ---- Telemetria --------------------------------------------------------------
+[basic.telemetry]
+# Envio de métricas disponíveis no nó (inclui bateria, se suportada).
+device_telemetry_enabled = true
+# Intervalo do módulo (segundos); 0 = padrão do firmware (tipicamente 30 min).
+device_update_interval = 0
+# Localização não é flag de telemetria: veja [basic.position].
+# Sensores externos (temperatura, pressão etc.) NÃO são habilitados por padrão.
+# environment_measurement_enabled = false
+
+# =============================================================================
+#                              A V A N Ç A D O
+# =============================================================================
+# Todos os valores avançados ficam comentados: NÃO modificam o equipamento.
+# Ative apenas após compreender o parâmetro e confirmar suporte na placa.
+
+# ---- Device ------------------------------------------------------------------
+[advanced.device]
+# led_heartbeat_disabled = false    # Desliga LED indicador de atividade.
+# button_gpio = 0                   # GPIO do botão: ATENÇÃO aos pinos da placa.
+# buzzer_gpio = 0                   # GPIO do buzzer.
+# double_tap_as_button_press = false
+# Observação: disable_user_button do nosso Pico era patch de firmware,
+# não uma opção genérica do Meshtastic CLI.
+
+# ---- LoRa --------------------------------------------------------------------
+[advanced.lora]
+# use_preset = true                 # false exige parâmetros de modem manuais.
+# bandwidth = 250                  # kHz, apenas em modo customizado.
+# spread_factor = 11               # Inteiro 5..12, modo customizado.
+# coding_rate = 5                  # Inteiro 4..8, modo customizado.
+# frequency_offset = 0.0           # Compensação de sintonia do rádio.
+# override_frequency = 0.0         # MHz, 0=desativado. Avançado/regulatório.
+# override_duty_cycle = false      # Não contorne restrições legais de emissão.
+# ignore_mqtt = false              # Ignorar mensagens recebidas via MQTT.
+# config_ok_to_mqtt = false        # Permitir publicação de configuração.
+# sx126x_rx_boosted_gain = true    # Se ativou no Básico, não duplique aqui.
+
+# ---- Posição -----------------------------------------------------------------
+[advanced.position]
+# gps_update_interval = 0         # Segundos, 0=intervalo padrão do firmware.
+# broadcast_smart_minimum_distance = 0 # Metros; 0=padrão.
+# broadcast_smart_minimum_interval_secs = 0 # Segundos; 0=padrão.
+# rx_gpio = 0                     # GPIO UART do GNSS, dependendo da placa.
+# tx_gpio = 0                     # GPIO UART do GNSS.
+
+# ---- Energia -----------------------------------------------------------------
+[advanced.power]
+# on_battery_shutdown_after_secs = 0 # Desligamento por inatividade na bateria.
+# wait_bluetooth_secs = 0        # Tempo de espera Bluetooth (s).
+# sds_secs = 0                   # Deep sleep (s), conforme firmware.
+# ls_secs = 0                    # Light sleep (s).
+# min_wake_secs = 0              # Mínimo acordado (s).
+# adc_multiplier_override = 0.0  # Calibração leitura bateria; placa específica.
+
+# ---- Network -----------------------------------------------------------------
+[advanced.network]
+# wifi_ssid = "minha_rede"
+# wifi_psk = "senha_wifi"          # NÃO versionar credenciais reais.
+# eth_enabled = false
+# ntp_server = "pool.ntp.org"
+# rsyslog_server = "192.0.2.10"
+
+# ---- Bluetooth ---------------------------------------------------------------
+[advanced.bluetooth]
+# mode = "RANDOM_PIN"              # RANDOM_PIN | FIXED_PIN | NO_PIN
+# fixed_pin = 123456               # Exige modo FIXED_PIN; cuidado de segurança.
+
+# ---- Display -----------------------------------------------------------------
+[advanced.display]
+# screen_on_secs = 0               # Tempo de tela ligada; 0=sem override.
+# auto_screen_carousel_secs = 0    # Rotação automática de telas (s).
+# flip_screen = false              # Virar orientação da tela.
+# use_12h_clock = false
+# enable_message_bubbles = true
+
+# ---- Segurança ---------------------------------------------------------------
+[advanced.security]
+# is_managed = false               # Gerenciamento remoto; entender chaves/admin.
+# serial_enabled = true            # Desativar pode impedir acesso via USB CLI.
+# debug_log_api_enabled = false
+# Chaves privadas do nó e PSKs NÃO são copiadas pelo configurador.
+
+# ---- MQTT --------------------------------------------------------------------
+[advanced.mqtt]
+# address = "mqtt.example.org"
+# username = ""
+# password = ""                   # NÃO salvar senha vazia ativa!
+# encryption_enabled = true
+# tls_enabled = true
+# json_enabled = false
+# root = "msh"
+# proxy_to_client_enabled = false
+# map_reporting_enabled = false
+
+# ---- Telemetria --------------------------------------------------------------
+[advanced.telemetry]
+# environment_measurement_enabled = true   # Sensores ambientais reais.
+# environment_screen_enabled = true
+# environment_update_interval = 0        # s, 0=padrão do firmware.
+# environment_display_fahrenheit = false
+# air_quality_enabled = false            # Requer sensor de qualidade do ar.
+# air_quality_interval = 0
+# power_measurement_enabled = false      # Sensores de corrente/energia externos.
+# power_update_interval = 0
+# health_measurement_enabled = false     # Sensores biométricos compatíveis.
+# health_update_interval = 0
+
+# ---- Neighbor Info ------------------------------------------------------------
+[advanced.neighbor_info]
+# enabled = false
+# update_interval = 0
+# transmit_over_lora = false
+
+# ---- Range Test ---------------------------------------------------------------
+[advanced.range_test]
+# enabled = false
+# sender = 0
+# save = false
+
+# ---- Store & Forward ----------------------------------------------------------
+[advanced.store_forward]
+# enabled = false
+# heartbeat = false
+# records = 0
+
+# ---- Serial ------------------------------------------------------------------
+[advanced.serial]
+# enabled = false
+# echo = false
+# baud = "BAUD_115200"
+# rx_pin = 0
+# tx_pin = 0
+
+# ---- External Notification ----------------------------------------------------
+[advanced.external_notification]
+# enabled = false
+# alert_message = true
+# alert_message_buzzer = true
+# alert_message_vibra = true
+# output_ms = 1000
+
+# ---- PAX Counter --------------------------------------------------------------
+[advanced.paxcounter]
+# enabled = false
+# paxcounter_update_interval = 0
+
+# ---- Canned Messages ----------------------------------------------------------
+[advanced.canned_message]
+# enabled = false
+# Conteúdo das mensagens é operação específica do CLI, ainda fora da v0.2.
+
+# ---- Detection Sensor ---------------------------------------------------------
+[advanced.detection_sensor]
+# enabled = false
+# monitor_pin = 0
+# name = "Movimento"
+
+# ---- Ambient Lighting ---------------------------------------------------------
+[advanced.ambient_lighting]
+# led_state = false
+# red = 0
+# green = 0
+# blue = 0
+# current = 0
+
+# ---- Status Message -----------------------------------------------------------
+[advanced.statusmessage]
+# node_status = ""
+
+# ---- Channels (somente documentação na v0.2) ---------------------------------
+[advanced.channels]
+# Primário/secundários, PSKs, uplink/downlink: exigem operações de canal
+# específicas. Não aceitamos campos ativos aqui até implementar com segurança.
+# Evite copiar PSKs privados entre nós ou versioná-los em repositórios públicos.
+
+# ---- Outros módulos (ainda documentais) --------------------------------------
+[advanced.audio]
+# Codec2, PTT, pinos I2S: requer suporte físico.
+[advanced.remote_hardware]
+# Exposição remota de GPIOs: impacto direto na segurança.
+[advanced.traffic_management]
+# Controle de tráfego mesh; disponibilidade depende do firmware.
+[advanced.tak]
+# Campos ATAK/TAK específicos do aplicativo e da rede.
+[advanced.mesh_beacon]
+# Divulgação de beacons; introduzido em versões mais recentes do firmware.

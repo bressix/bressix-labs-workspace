@@ -1,0 +1,33 @@
+
+# ==================================================
+# BRESSIX Meshtastic Configurator
+# ==================================================
+
+# Device backups (keep directory structure)
+backups/*
+!backups/.gitkeep
+
+# Local node configurations
+node-*.toml
+
+# Public configuration template (PT-BR)
+!node-br.toml
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+
+# Python virtual environments
+.venv/
+venv/
+
+# Local environment files
+.env
+.env.*
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
